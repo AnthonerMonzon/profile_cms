@@ -185,11 +185,17 @@
             </div>
             <div class="form-group">
               <label>Description</label>
-              <textarea v-model="modalForm.description" rows="3"></textarea>
+              <WysiwygEditor
+                v-model="modalForm.description"
+                placeholder="Enter job description..."
+              />
             </div>
             <div class="form-group">
               <label>Achievements</label>
-              <textarea v-model="modalForm.achievements" rows="3"></textarea>
+              <WysiwygEditor
+                v-model="modalForm.achievements"
+                placeholder="Enter achievements..."
+              />
             </div>
           </template>
 
@@ -225,7 +231,10 @@
             </div>
             <div class="form-group">
               <label>Description</label>
-              <textarea v-model="modalForm.description" rows="3"></textarea>
+              <WysiwygEditor
+                v-model="modalForm.description"
+                placeholder="Enter education description..."
+              />
             </div>
           </template>
 
@@ -312,7 +321,10 @@
             </div>
             <div class="form-group">
               <label>Description</label>
-              <textarea v-model="modalForm.description" rows="3"></textarea>
+              <WysiwygEditor
+                v-model="modalForm.description"
+                placeholder="Enter project description..."
+              />
             </div>
           </template>
 
@@ -362,6 +374,7 @@
 import { ref, onMounted, computed } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import CvSection from "../components/CvSection.vue";
+import WysiwygEditor from "../components/WysiwygEditor.vue";
 import { useProfilesStore } from "../stores/profiles";
 import { useAuthStore } from "../stores/auth";
 

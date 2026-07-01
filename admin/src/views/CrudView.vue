@@ -101,6 +101,11 @@
                 {{ option.label }}
               </option>
             </select>
+            <WysiwygEditor
+              v-else-if="field.type === 'wysiwyg'"
+              v-model="modalForm[field.key]"
+              :placeholder="field.placeholder || 'Enter description...'"
+            />
             <textarea
               v-else-if="field.type === 'textarea'"
               v-model="modalForm[field.key]"
@@ -139,6 +144,7 @@ import { ref, computed, onMounted, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useProfilesStore } from "../stores/profiles";
 import { useAuthStore } from "../stores/auth";
+import WysiwygEditor from "../components/WysiwygEditor.vue";
 
 const props = defineProps({
   section: {
@@ -191,8 +197,8 @@ const sectionConfigs = {
         type: "checkbox",
         checkboxLabel: "Current position",
       },
-      { key: "description", label: "Description", type: "textarea" },
-      { key: "achievements", label: "Achievements", type: "textarea" },
+      { key: "description", label: "Description", type: "wysiwyg" },
+      { key: "achievements", label: "Achievements", type: "wysiwyg" },
     ],
   },
   education: {
@@ -220,7 +226,7 @@ const sectionConfigs = {
         type: "checkbox",
         checkboxLabel: "Currently studying",
       },
-      { key: "description", label: "Description", type: "textarea" },
+      { key: "description", label: "Description", type: "wysiwyg" },
     ],
   },
   skills: {
@@ -284,7 +290,7 @@ const sectionConfigs = {
         type: "checkbox",
         checkboxLabel: "Ongoing",
       },
-      { key: "description", label: "Description", type: "textarea" },
+      { key: "description", label: "Description", type: "wysiwyg" },
     ],
   },
   languages: {

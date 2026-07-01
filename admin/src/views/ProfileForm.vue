@@ -1,7 +1,7 @@
 <template>
   <div class="profile-form-container">
-    <h2>{{ isEdit ? 'Edit Profile' : 'Create Profile' }}</h2>
-    
+    <h2>{{ isEdit ? "Edit Profile" : "Create Profile" }}</h2>
+
     <form @submit.prevent="handleSubmit" class="profile-form">
       <div class="form-row">
         <div class="form-group">
@@ -14,7 +14,7 @@
             placeholder="Enter first name"
           />
         </div>
-        
+
         <div class="form-group">
           <label for="lastName">Last Name *</label>
           <input
@@ -26,7 +26,7 @@
           />
         </div>
       </div>
-      
+
       <div class="form-row">
         <div class="form-group">
           <label for="email">Email</label>
@@ -37,7 +37,7 @@
             placeholder="Enter email"
           />
         </div>
-        
+
         <div class="form-group">
           <label for="phone">Phone</label>
           <input
@@ -48,7 +48,7 @@
           />
         </div>
       </div>
-      
+
       <div class="form-group">
         <label for="headline">Headline</label>
         <input
@@ -58,17 +58,15 @@
           placeholder="e.g. Senior Software Engineer"
         />
       </div>
-      
+
       <div class="form-group">
         <label for="summary">Summary</label>
-        <textarea
-          id="summary"
+        <WysiwygEditor
           v-model="formData.summary"
-          rows="4"
           placeholder="Enter professional summary"
-        ></textarea>
+        />
       </div>
-      
+
       <div class="form-group">
         <label for="location">Location</label>
         <input
@@ -78,7 +76,7 @@
           placeholder="e.g. New York, NY"
         />
       </div>
-      
+
       <div class="form-row">
         <div class="form-group">
           <label for="website">Website</label>
@@ -89,7 +87,7 @@
             placeholder="https://example.com"
           />
         </div>
-        
+
         <div class="form-group">
           <label for="linkedin">LinkedIn</label>
           <input
@@ -100,7 +98,7 @@
           />
         </div>
       </div>
-      
+
       <div class="form-group">
         <label for="github">GitHub</label>
         <input
@@ -110,7 +108,7 @@
           placeholder="https://github.com/..."
         />
       </div>
-      
+
       <div class="form-row">
         <div class="form-group">
           <label for="dateOfBirth">Date of Birth</label>
@@ -120,25 +118,29 @@
             type="date"
           />
         </div>
-        
+
         <div class="form-group">
           <label for="user">Linked User</label>
           <select id="user" v-model="formData.user">
             <option :value="null">None</option>
-            <option v-for="user in usersStore.users" :key="user.id" :value="user.id">
+            <option
+              v-for="user in usersStore.users"
+              :key="user.id"
+              :value="user.id"
+            >
               {{ user.username }}
             </option>
           </select>
         </div>
       </div>
-      
+
       <div class="form-actions">
         <button type="button" @click="goBack" class="cancel-btn">Cancel</button>
         <button type="submit" :disabled="loading" class="submit-btn">
-          {{ loading ? 'Saving...' : (isEdit ? 'Update' : 'Create') }}
+          {{ loading ? "Saving..." : isEdit ? "Update" : "Create" }}
         </button>
       </div>
-      
+
       <div v-if="error" class="error-message">
         {{ error }}
       </div>
@@ -147,96 +149,99 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import { useProfilesStore } from '../stores/profiles'
-import { useUsersStore } from '../stores/users'
+import { ref, onMounted, computed } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import { useProfilesStore } from "../stores/profiles";
+import { useUsersStore } from "../stores/users";
+import WysiwygEditor from "../components/WysiwygEditor.vue";
 
-const router = useRouter()
-const route = useRoute()
-const profilesStore = useProfilesStore()
-const usersStore = useUsersStore()
+const router = useRouter();
+const route = useRoute();
+const profilesStore = useProfilesStore();
+const usersStore = useUsersStore();
 
-const isEdit = computed(() => !!route.params.id)
-const profileId = computed(() => route.params.id)
+const isEdit = computed(() => !!route.params.id);
+const profileId = computed(() => route.params.id);
 
 const formData = ref({
-  first_name: '',
-  last_name: '',
-  email: '',
-  phone: '',
-  headline: '',
-  summary: '',
-  location: '',
-  website: '',
-  linkedin_url: '',
-  github_url: '',
-  date_of_birth: '',
-  user: null
-})
+  first_name: "",
+  last_name: "",
+  email: "",
+  phone: "",
+  headline: "",
+  summary: "",
+  location: "",
+  website: "",
+  linkedin_url: "",
+  github_url: "",
+  date_of_birth: "",
+  user: null,
+});
 
-const loading = ref(false)
-const error = ref('')
+const loading = ref(false);
+const error = ref("");
 
 onMounted(async () => {
-  await usersStore.fetchUsers()
-  
+  await usersStore.fetchUsers();
+
   if (isEdit.value) {
     try {
-      const profile = profilesStore.profiles.find(p => p.id === parseInt(profileId.value))
+      const profile = profilesStore.profiles.find(
+        (p) => p.id === parseInt(profileId.value),
+      );
       if (profile) {
-        populateForm(profile)
+        populateForm(profile);
       } else {
-        const fetched = await profilesStore.fetchProfile(profileId.value)
-        populateForm(fetched)
+        const fetched = await profilesStore.fetchProfile(profileId.value);
+        populateForm(fetched);
       }
     } catch (err) {
-      error.value = 'Failed to load profile data'
+      error.value = "Failed to load profile data";
     }
   }
-})
+});
 
 const populateForm = (profile) => {
   formData.value = {
-    first_name: profile.first_name || '',
-    last_name: profile.last_name || '',
-    email: profile.email || '',
-    phone: profile.phone || '',
-    headline: profile.headline || '',
-    summary: profile.summary || '',
-    location: profile.location || '',
-    website: profile.website || '',
-    linkedin_url: profile.linkedin_url || '',
-    github_url: profile.github_url || '',
-    date_of_birth: profile.date_of_birth || '',
-    user: profile.user || null
-  }
-}
+    first_name: profile.first_name || "",
+    last_name: profile.last_name || "",
+    email: profile.email || "",
+    phone: profile.phone || "",
+    headline: profile.headline || "",
+    summary: profile.summary || "",
+    location: profile.location || "",
+    website: profile.website || "",
+    linkedin_url: profile.linkedin_url || "",
+    github_url: profile.github_url || "",
+    date_of_birth: profile.date_of_birth || "",
+    user: profile.user || null,
+  };
+};
 
 const handleSubmit = async () => {
-  loading.value = true
-  error.value = ''
-  
+  loading.value = true;
+  error.value = "";
+
   try {
-    const payload = { ...formData.value }
-    if (!payload.user) delete payload.user
-    
+    const payload = { ...formData.value };
+    if (!payload.user) delete payload.user;
+
     if (isEdit.value) {
-      await profilesStore.updateProfile(profileId.value, payload)
+      await profilesStore.updateProfile(profileId.value, payload);
     } else {
-      await profilesStore.createProfile(payload)
+      await profilesStore.createProfile(payload);
     }
-    router.push('/profiles')
+    router.push("/profiles");
   } catch (err) {
-    error.value = err.response?.data?.detail || 'Operation failed'
+    error.value = err.response?.data?.detail || "Operation failed";
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-}
+};
 
 const goBack = () => {
-  router.push('/profiles')
-}
+  router.push("/profiles");
+};
 </script>
 
 <style scoped>
